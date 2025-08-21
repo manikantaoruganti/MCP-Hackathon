@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CollabAgentAI — Single Page Client</title>
+  <style>
+    :root {
+      --bg: #0b1320;
+      --card: #121a2b;
+      --muted: #97a3b6;
+      --text: #e7eefc;
+      --primary: #6ea8fe;
+      --accent: #7ef0d6;
+      --danger: #ff6b6b;
+      --success: #79e09d;
+      --ring: rgba(110, 168, 254, 0.4);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 700px at 20% -10%, #14203a, transparent),
+                  radial-gradient(900px 500px at 120% 10%, #18274a, transparent),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 980px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .logo-badge {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: var(--shadow);
+    }
+    h1 { font-size: 22px; margin: 0; letter-spacing: 0.3px; }
+    .muted { color: var(--muted); font-size: 14px; }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent), var(--card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .grid {
+      display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .panel { padding: 18px; }
+    .panel h2 { font-size: 16px; margin: 0 0 12px; }
+
+    label { display:block; font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+    input[type="text"], input[type="url"], input[type="password"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #0e1627;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 6px var(--ring); }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+
+    .btn {
+      -webkit-tap-highlight-color: transparent;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);
+      color: #0c1220; background: linear-gradient(135deg, var(--primary), var(--accent));
+      font-weight: 700; letter-spacing: .2px; cursor: pointer; box-shadow: var(--shadow);
+      transition: transform .08s ease, filter .15s ease; text-decoration: none;
+    }
+    .btn:hover { filter: brightness(1.05); }
+    .btn:active { transform: translateY(1px); }
+    .btn.secondary { background: #0e1627; color: var(--text); }
+
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; background: #0d1424; padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);}
+
+    .footer { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .result	{ padding: 14px; border-top: 1px dashed rgba(255,255,255,0.1); font-size: 14px; }
+    .result a { color: var(--accent); word-break: break-all; }
+    .badge { font-size: 12px; color: #0c1220; background: var(--success); border-radius: 999px; padding: 4px 10px; font-weight: 700; }
+    .badge.error { background: var(--danger); color: #fff; }
+
+    .hint { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .small { font-size: 12px; }
+    .pill { display:inline-flex; align-items:center; gap:8px; padding:8px 10px; background:#0e1627; border:1px solid rgba(255,255,255,.08); border-radius: 999px; }
+    .copy { cursor:pointer; border:none; background:transparent; color:var(--primary); font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="logo-badge" aria-hidden="true"></div>
+        <div>
+          <h1>CollabAgentAI — Single Page Client</h1>
+          <div class="muted">Create cross‑tool tasks via your CollabAgentAI backend</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="grid">
+      <!-- Left: Composer -->
+      <div class="card panel">
+        <h2>Compose Task</h2>
+        <label for="text">Command text</label>
+        <textarea id="text" placeholder="e.g., Fix login bug by 2025-08-25 @alice #backend"></textarea>
+        <div class="hint">Pattern: <span class="kbd">title</span> + <span class="kbd">by YYYY-MM-DD</span> + <span class="kbd">@assignee</span> + <span class="kbd">#tag</span> (all optional except title)</div>
+
+        <div class="footer">
+          <button id="send" class="btn">Create Task Across Tools</button>
+          <div class="muted small">Sends to <code>/actions/create-task</code></div>
+        </div>
+
+        <div id="result" class="result muted">No requests yet.</div>
+      </div>
+
+      <!-- Right: Settings -->
+      <div class="card panel">
+        <h2>Settings</h2>
+        <label for="baseUrl">Backend Base URL</label>
+        <input id="baseUrl" type="url" placeholder="http://localhost:3000"/>
+
+        <div class="row">
+          <div>
+            <label for="token">Bearer Token (Descope)</label>
+            <input id="token" type="password" placeholder="Paste session/JWT token"/>
+          </div>
+          <div>
+            <label for="endpoint">Endpoint</label>
+            <input id="endpoint" type="text" value="/actions/create-task"/>
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="save" class="btn secondary">Save Settings</button>
+          <button id="clear" class="btn secondary">Clear</button>
+        </div>
+
+        <div class="hint">Token is stored in <span class="kbd">localStorage</span> on this device only.</div>
+
+        <h2 style="margin-top:18px">Quick Copy</h2>
+        <div class="pill">Sample text <code class="kbd">Fix login bug by 2025-08-25 @alice #backend</code> <button class="copy" data-copy="Fix login bug by 2025-08-25 @alice #backend">Copy</button></div>
+        <div style="height:8px"></div>
+        <div class="pill">Curl <code class="kbd">POST /actions/create-task</code> <button class="copy" id="copyCurl">Copy</button></div>
+      </div>
+    </section>
+
+    <p class="muted small" style="margin-top:10px">All rights reserved to the project owner. This client is provided for hackathon demonstration.</p>
+  </div>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+    const els = {
+      text: $('#text'),
+      send: $('#send'),
+      result: $('#result'),
+      baseUrl: $('#baseUrl'),
+      token: $('#token'),
+      endpoint: $('#endpoint'),
+      save: $('#save'),
+      clear: $('#clear'),
+      copyCurl: $('#copyCurl')
+    };
+
+    // Load settings
+    (function init() {
+      const baseUrl = localStorage.getItem('cai.baseUrl') || 'http://localhost:3000';
+      const endpoint = localStorage.getItem('cai.endpoint') || '/actions/create-task';
+      const token = localStorage.getItem('cai.token') || '';
+      els.baseUrl.value = baseUrl;
+      els.endpoint.value = endpoint;
+      els.token.value = token;
+    })();
+
+    function saveSettings() {
+      localStorage.setItem('cai.baseUrl', els.baseUrl.value.trim());
+      localStorage.setItem('cai.endpoint', els.endpoint.value.trim());
+      localStorage.setItem('cai.token', els.token.value);
+      toast('Settings saved', 'ok');
+    }
+
+    function clearSettings() {
+      ['cai.baseUrl','cai.endpoint','cai.token'].forEach(localStorage.removeItem.bind(localStorage));
+      els.baseUrl.value = 'http://localhost:3000';
+      els.endpoint.value = '/actions/create-task';
+      els.token.value = '';
+      toast('Cleared', 'ok');
+    }
+
+    async function send() {
+      const baseUrl = els.baseUrl.value.trim().replace(/\/$/, '');
+      const endpoint = els.endpoint.value.trim();
+      const url = baseUrl + endpoint;
+      const token = els.token.value.trim();
+      const text = els.text.value.trim();
+
+      if (!text) return toast('Enter command text', 'err');
+      if (!/^https?:\/\//.test(baseUrl)) return toast('Base URL must start with http(s)://', 'err');
+
+      renderResult('⏳ Requesting…');
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+          },
+          body: JSON.stringify({ text })
+        });
+        const data = await res.json().catch(()=>({}));
+        if (!res.ok) throw new Error(data?.error || res.status + ' ' + res.statusText);
+
+        const { github, notion, calendar } = data;
+        const lines = [
+          `<span class="badge">Success</span> Created:`,
+          github ? `• GitHub: <a target="_blank" href="${github}">${github}</a>` : '',
+          notion ? `• Notion: <a target="_blank" href="${notion}">${notion}</a>` : '',
+          calendar ? `• Calendar: <a target="_blank" href="${calendar}">${calendar}</a>` : ''
+        ].filter(Boolean).join('<br>');
+        renderResult(lines);
+      } catch (e) {
+        renderResult(`<span class="badge error">Error</span> ${e.message}`);
+      }
+    }
+
+    function renderResult(html) {
+      els.result.innerHTML = html;
+    }
+
+    function toast(msg, type) {
+      const el = document.createElement('div');
+      el.textContent = msg;
+      el.style.position = 'fixed';
+      el.style.bottom = '18px';
+      el.style.left = '50%';
+      el.style.transform = 'translateX(-50%)';
+      el.style.padding = '10px 14px';
+      el.style.borderRadius = '12px';
+      el.style.background = type==='err' ? 'var(--danger)' : 'var(--success)';
+      el.style.color = type==='err' ? '#fff' : '#00131e';
+      el.style.fontWeight = '700';
+      el.style.boxShadow = 'var(--shadow)';
+      document.body.appendChild(el);
+      setTimeout(()=> el.remove(), 1600);
+    }
+
+    function copy(text) {
+      navigator.clipboard.writeText(text).then(()=>toast('Copied', 'ok'));
+    }
+
+    // Events
+    els.save.addEventListener('click', saveSettings);
+    els.clear.addEventListener('click', clearSettings);
+    els.send.addEventListener('click', send);
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.copy');
+      if (btn && btn.dataset.copy) copy(btn.dataset.copy);
+    });
+
+    els.copyCurl.addEventListener('click', () => {
+      const baseUrl = (els.baseUrl.value || '').trim().replace(/\/$/, '');
+      const endpoint = (els.endpoint.value || '').trim();
+      const token = (els.token.value || '').trim();
+      const text = (els.text.value || '').trim() || 'Fix login bug by 2025-08-25 @alice #backend';
+      const curl = [
+        'curl -X POST',
+        `'${baseUrl + endpoint}'`,
+        "-H 'Content-Type: application/json'",
+        token ? `-H 'Authorization: Bearer ${token}'` : '',
+        `-d '${JSON.stringify({ text }).replace(/'/g, "'\\''")}'`
+      ].filter(Boolean).join(' ');
+      copy(curl);
+    });
+  </script>
+</body>
+</html>
